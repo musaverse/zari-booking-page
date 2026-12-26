@@ -36,9 +36,11 @@ SC = [
   dict(f="02-bridge-lamps-night-graded.jpg", d=d_bridge, a=9.0, b=DUR + .1, w=(2175 if V else 1500), x=(-335 if V else -85), y=(-10 if V else -55),
        z=(1.0, .045, .060), pan=((-26, 30) if V else (-22, 26)), c=(.42, .60)),
 ]
-fade_end = 1452 if V else 942; fade_len = 430 if V else 400
-k = (Y - (fade_end - fade_len)) / fade_len
-FADE = np.interp(k, [0, .22, .46, .70, .90, 1], [0, .10, .38, .78, .97, 1]).astype(np.float32)[..., None]
+# One long eased fade, identical in every scene, into a single solid tone. The picture softens slightly before
+# it goes, so the type never sits on busy detail.
+f0, f1 = (850, 1440) if V else (490, 960)
+FADE = E(Y, f0, f1).astype(np.float32)[..., None]
+SOFT = S(Y, f0 + (f1 - f0) * .52, f0 + (f1 - f0) * .82).astype(np.float32)[..., None]
 TOP = (.5 * np.clip(1 - Y / (360 if V else 260), 0, 1))[..., None]
 GRAIN = [np.random.default_rng(i).normal(0, 1.1 / 255, (H, W, 1)).astype(np.float32) for i in range(6)]
 
@@ -83,17 +85,16 @@ def scene(s, t):
         f = f * (.42 + .58 * on) * (1 - g * (1 - on) * np.array([.20, .26, .36], np.float32))
         f = 1 - (1 - np.clip(f, 0, 1)) * (1 - np.clip(w * .17 * on * breathe * np.array([1, .72, .38], np.float32), 0, .7))
     f = np.clip(f, 0, 1)
-    # below the picture: its own light, reflected and almost gone, instead of flat black
-    sm = cv2.resize(f, (W // 8, H // 8), interpolation=cv2.INTER_AREA); e = min(int(fade_end * .80) // 8, H // 8 - 1)
-    rows = np.clip(np.abs(e - np.abs(np.arange(H // 8) - e)), 0, e)
-    refl = cv2.resize(blur(sm[rows], 11), (W, H), interpolation=cv2.INTER_CUBIC) * .13 * (1 - .75 * S(Y, fade_end - 100, H))[..., None]
-    f = f * (1 - FADE) + (INK * .8 + refl) * FADE
+    y0 = int(f0 + (f1 - f0) * .4)
+    lo = cv2.resize(blur(cv2.resize(f[y0:], None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA), 4), (W, H - y0), interpolation=cv2.INTER_LINEAR)
+    f[y0:] = f[y0:] * (1 - SOFT[y0:]) + lo * SOFT[y0:]
+    f = f * (1 - FADE) + INK * FADE
     return f * (1 - TOP) + INK * TOP
 
 # ---- type
 def load(k):
     a = cv2.imread(f"{TYPE}/{k}.png", cv2.IMREAD_UNCHANGED).astype(np.float32) / 255; a = a[:, :, [2, 1, 0, 3]]; a[..., :3] *= a[..., 3:]; return a
-T = {k: load(k) for k in "logo name h1 s1 h2 s2 h3 s3 endname endcta".split()}
+T = {k: load(k) for k in "logo name h1 s1 h2 s2 h3 s3 endlogo endcta".split()}
 def put(f, k, x, y, o, rise=0.0):
     if o <= .002: return
     a = T[k]; h, w = a.shape[:2]; y += rise; yi = int(np.floor(y)); fr = y - yi
@@ -113,20 +114,20 @@ def frame(t, i=0):
         sm = cv2.resize(f, (W // 2, H // 2), interpolation=cv2.INTER_AREA); b = cv2.resize(blur(sm, .3 + 15 * e), (W, H), interpolation=cv2.INTER_LINEAR)
         m = min(1, e * 6); f = (f * (1 - m) + b * m) * (1 - .52 * e)
     keep = 1 - float(E(t, END - .4, END + .4))
-    put(f, "logo", LX, (200 if V else 84) - PAD, 1.0)      # first frame to last; in 9:16 it sits below the Stories header
+    put(f, "logo", LX, (200 if V else 84) - PAD, keep)     # from the first frame, until it moves to the centre
     put(f, "name", LX, TY - PAD, keep * float(E(t, .15, .95)))
     for h, s_, a, b in LINES:
         put(f, h, LX - 3, TY + 47 - PAD, io(t, a, b), 14 * (1 - float(E(t, a, a + 1.3))))
         put(f, s_, LX, TY + 151 - PAD, io(t, a + .65, b), 12 * (1 - float(E(t, a + .65, a + 1.95))))
-    for k, y, a in [("endname", (770 if V else 540) - PAD, END + .5), ("endcta", (1400 if V else 1050) - PAD, END + 1.1)]:
-        put(f, k, LX - 2, y, float(E(t, a, a + 1.0)), 12 * (1 - float(E(t, a, a + 1.4))))
+    for k, y, a in [("endlogo", (H - T["endlogo"].shape[0]) // 2, END + .3), ("endcta", (1400 if V else 1050) - PAD, END + 1.0)]:
+        put(f, k, (W - T[k].shape[1]) // 2, y, float(E(t, a, a + 1.0)), 12 * (1 - float(E(t, a, a + 1.4))) if k == "endcta" else 0)
     return (np.clip(f + GRAIN[i % 6], 0, 1) * 255 + .5).astype(np.uint8)
 
 if stills:
     for t in stills: cv2.imwrite(f"{OUT}-{t:05.2f}.png", frame(t)[:, :, ::-1])
 else:
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-        "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high",
+        "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-aq-mode", "3", "-profile:v", "high",
         "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", OUT], stdin=subprocess.PIPE)
     N = int(DUR * FPS)
     lo, hi = map(int, os.environ.get("FRAMES", f"0:{N}").split(":"))    # render in parts, then concat
