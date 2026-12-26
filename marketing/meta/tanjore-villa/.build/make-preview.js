@@ -159,7 +159,7 @@ footer a{color:var(--t2)}
 
 <div class="sec"><div class="wrap">
   <div class="sechead"><h2>The Reserve series</h2><span class="count">3 options · 4:5 feed</span></div>
-  <p class="secnote">One photograph, regraded from the original: warm lamplight, deep green shade, and type on clean dark space.</p>
+  <p class="secnote">Three photographs, each graded from its original: morning on the balcony, day&rsquo;s end at the bay window, night on the bridge.</p>
   <div class="row">${reserve.map((f, i) => `
     <figure class="still 4x5" style="width:min(364px,78vw)"><img src="s/${f}" alt="Reserve series, option ${i + 1}"><figcaption>Option 0${i + 1}</figcaption></figure>`).join("")}
   </div>

@@ -139,10 +139,11 @@ Network) and `__9x16` (Stories, Reels). The 9:16 files keep all type between
 
 ### Reserve series — `static/reserve/`
 
-Three 4:5 options (2160×2700) on one regraded photograph, `source/02-bridge-lamps-night-graded.jpg`:
-`01-just-for-you`, `02-gentle-end`, `03-begin-quietly`. Option 2 is year-end copy, so stop it
-after 31 December; option 3 takes over from there. Rebuild with `.build/render-reserve.js`; the grade is `.build/grade.py`.
-A loose cable, a camera and a sensor on the wall were retouched out.
+Three 4:5 options (2160×2700), each on its own graded photograph (`source/*-graded.jpg`):
+`01-just-for-you` (balcony, morning), `02-gentle-end` (bay window), `03-still-thinking` (bridge, night, with the Heritage Room rate).
+Option 2 is year-end copy, so stop it after 31 December. Rebuild with `.build/render-reserve.js`;
+the grades are `.build/grade-day.py` and `.build/grade.py`. Retouched out: a loose cable, a camera
+and a sensor on the wall (bridge), and a sticker on the curtain rod (bay window).
 
 ### Video — `video/`
 
