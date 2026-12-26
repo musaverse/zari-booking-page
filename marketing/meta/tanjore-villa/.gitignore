@@ -1,0 +1,5 @@
+# Web-weight viewing copies — regenerate with .build/make-preview.js
+preview/
+# scratch from the renderers
+.build/_v/
+.build/_tmp-*.html

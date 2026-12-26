@@ -1,0 +1,122 @@
+/* ZARI — Meta ad creative. Shares the booking engine's type and palette. */
+
+@font-face { font-family: "Fraunces"; src: url("fonts/Fraunces.woff2") format("woff2");
+  font-weight: 300 700; font-style: normal; font-display: block; }
+@font-face { font-family: "Fraunces"; src: url("fonts/Fraunces-Italic.woff2") format("woff2");
+  font-weight: 300 400; font-style: italic; font-display: block; }
+@font-face { font-family: "Manrope"; src: url("fonts/Manrope.woff2") format("woff2");
+  font-weight: 400 800; font-style: normal; font-display: block; }
+
+:root {
+  --paper: #FBF8F5;
+  --stone: #F2ECE7;
+  --ink:   #1D1613;
+  --ink-2: #4A3F3B;
+  --bronze:#8C6A2C;
+  --bronze-lift: #C9A45E;   /* bronze raised for legibility on photography */
+  --serif: "Fraunces", Georgia, serif;
+  --sans:  "Manrope", "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #000; }
+body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+
+.ad {
+  position: relative; overflow: hidden; background: var(--ink);
+  font-family: var(--sans); color: #fff;
+}
+.ad.r45  { width: 1080px; height: 1350px; }
+.ad.r11  { width: 1080px; height: 1080px; }
+.ad.r916 { width: 1080px; height: 1920px; }
+
+/* ---------- photography ---------- */
+.shot { position: absolute; inset: 0; }
+.shot img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  /* a touch of contrast and warmth so type sits cleanly without washing the photo */
+  filter: saturate(1.04) contrast(1.04) brightness(.985);
+}
+.shot.pos-top    img { object-position: 50% 18%; }
+.shot.pos-bottom img { object-position: 50% 82%; }
+.shot.pos-left   img { object-position: 22% 50%; }
+.shot.pos-right  img { object-position: 78% 50%; }
+
+/* Scrims. Bottom-weighted, never a flat wash across the whole frame. */
+.scrim-b { position: absolute; left: 0; right: 0; bottom: 0; height: 78%;
+  background: linear-gradient(to top,
+    rgba(14,10,8,.96) 0%, rgba(14,10,8,.92) 14%, rgba(14,10,8,.80) 30%,
+    rgba(14,10,8,.56) 50%, rgba(14,10,8,.26) 72%, rgba(14,10,8,0) 100%); }
+.scrim-t { position: absolute; left: 0; right: 0; top: 0; height: 36%;
+  background: linear-gradient(to bottom, rgba(14,10,8,.70) 0%, rgba(14,10,8,.34) 46%, rgba(14,10,8,0) 100%); }
+.scrim-full { position: absolute; inset: 0; background: rgba(16,11,9,.38); }
+
+/* ---------- shared marks ---------- */
+.mark { display: block; color: #fff; opacity: .96; }
+.mark svg { display: block; width: 100%; height: auto; }
+
+.eyebrow {
+  font-family: var(--sans); font-weight: 600; text-transform: uppercase;
+  letter-spacing: .34em; font-size: 20px; line-height: 1;
+  color: var(--bronze-lift);
+}
+.eyebrow.pale { color: rgba(255,255,255,.82); }
+
+.display {
+  font-family: var(--serif); font-weight: 300; font-style: normal;
+  letter-spacing: -.012em; line-height: 1.045; color: #fff;
+  text-wrap: balance;
+  text-shadow: 0 2px 28px rgba(0,0,0,.42);
+}
+.display em { font-style: italic; font-weight: 300; }
+
+.body {
+  font-family: var(--sans); font-weight: 400; font-size: 27px; line-height: 1.5;
+  color: rgba(255,255,255,.90); max-width: 20em;
+  text-shadow: 0 1px 18px rgba(0,0,0,.45);
+}
+
+.rule { height: 1px; background: rgba(255,255,255,.34); }
+.rule.bronze { background: var(--bronze-lift); opacity: .85; }
+
+/* Facts strip */
+.facts { display: flex; gap: 0; align-items: stretch; }
+.facts .f { padding-right: 38px; margin-right: 38px; border-right: 1px solid rgba(255,255,255,.26); }
+.facts .f:last-child { border-right: 0; margin-right: 0; padding-right: 0; }
+.facts .k { font-size: 16px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase;
+  color: rgba(255,255,255,.62); margin-bottom: 10px; }
+.facts .v { font-family: var(--serif); font-weight: 300; font-size: 34px; line-height: 1.12;
+  color: #fff; white-space: nowrap; }
+
+/* Price block */
+.price .from { font-size: 17px; font-weight: 600; letter-spacing: .26em; text-transform: uppercase;
+  color: rgba(255,255,255,.66); margin-bottom: 12px; }
+.price .amt { font-family: var(--serif); font-weight: 300; font-size: 84px; line-height: 1; color: #fff; }
+.price .unit { font-family: var(--sans); font-size: 25px; font-weight: 500; color: rgba(255,255,255,.72);
+  margin-left: 10px; letter-spacing: .01em; }
+.price .note { font-size: 17px; color: rgba(255,255,255,.58); margin-top: 12px; letter-spacing: .02em; }
+
+/* CTA */
+.cta {
+  display: inline-flex; align-items: center; gap: 16px;
+  font-family: var(--sans); font-weight: 700; font-size: 21px;
+  letter-spacing: .2em; text-transform: uppercase; color: var(--ink);
+  background: var(--paper); padding: 26px 40px; border-radius: 2px;
+}
+.cta .arrow { font-weight: 400; font-size: 23px; transform: translateY(-1px); }
+.cta.ghost { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.72); }
+
+.panel .cta { background: var(--ink); color: var(--paper); }
+.panel .cta.ghost { background: transparent; color: var(--ink); border-color: rgba(29,22,19,.45); }
+
+/* Paper (light) panel variants */
+.panel { background: var(--paper); color: var(--ink); }
+.panel .display { color: var(--ink); text-shadow: none; }
+.panel .body { color: var(--ink-2); text-shadow: none; }
+.panel .eyebrow { color: var(--bronze); }
+.panel .rule { background: rgba(29,22,19,.18); }
+.panel .mark { color: var(--ink); }
+
+/* Corner marks */
+.tl { position: absolute; }
+.stack { display: flex; flex-direction: column; }
