@@ -146,6 +146,13 @@ Option 2 is year-end copy, so stop it after 31 December. Rebuild with `.build/re
 the grades are `.build/grade-day.py` and `.build/grade.py`. Retouched out: a loose cable, a camera
 and a sensor on the wall (bridge), and a sticker on the curtain rod (bay window).
 
+### One day at Tanjore Villa — `video/one-day__*.mp4`
+
+The Reserve series as one 17.6s film (4:5 feed, 9:16 Stories and Reels): morning balcony, bay window, lamps coming on.
+Built from the three graded photographs with camera, light and mist only. The score is original, synthesised by
+`.build/film-sound.py`, so there is no music to license. Rebuild with `.build/film-type.js` then `.build/film.py`.
+It carries the year-end line, so stop it after 31 December.
+
 ### Video — `video/`
 
 | File | Length | Use |
