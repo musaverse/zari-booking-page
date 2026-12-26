@@ -8,6 +8,8 @@ const ADS = [
     head: "An evening of your own.", sub: "A private villa, familiar faces and time together.", cta: "Reserve the entire villa." },
   { id: "02-being-together", photo: "dining-graded.jpg", w: 1424, x: -236, y: 0,
     head: "For the joy of being together.", sub: "A place to gather with your loved ones.", cta: "Available for exclusive venue hire." },
+  { id: "03-stay-a-little-longer", photo: "garden-graded.jpg", w: 1560, x: -282, y: 0,
+    head: "Stay a little longer.", sub: "Warm lights, an open lawn and unhurried company.", cta: "Reserve the entire villa." },
 ];
 const plate = (a) => path.join(__dirname, "_" + a.id + ".png");
 const html = (a) => { return `<!doctype html><meta charset="utf-8"><style>
