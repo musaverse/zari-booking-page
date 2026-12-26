@@ -9,7 +9,7 @@ const ROOT = path.resolve(__dirname, "..");
 const OUT = path.join(ROOT, "static", "reserve");
 const LOGO = fs.readFileSync(path.resolve(ROOT, "../../../assets/logos/zari.svg"), "utf8");
 const photo = (f) => "file://" + path.join(ROOT, "source", f);
-const EYEBROW = "Tanjore Villa by ZARI";
+const EYEBROW = "TANJORE VILLA BY ZARI";
 
 const ADS = [
   { id: "01-just-for-you", photo: "10-balcony-breakfast-graded.jpg", crop: { w: 1590, h: 1060, x: -80, y: 0, end: 1060 },
@@ -40,7 +40,7 @@ const html = (a) => {
   /* approved type: Cormorant (heading), Cormorant Garamond (subheading), Alegreya Sans (small text).
      no wide tracking anywhere; one vertical rhythm for all three ads */
   .copy{position:absolute;left:84px;right:84px;bottom:84px;color:#fff;letter-spacing:0;white-space:nowrap}
-  .name{font:500 32px/1 "Alegreya Sans";color:var(--bronze-lift)}
+  .name{font:500 29px/1 "Alegreya Sans";letter-spacing:.03em;color:var(--bronze-lift)}
   .head{font:500 90px/1 "Cormorant";letter-spacing:-.02em;margin:18px 0 0 -3px}
   .sub{font:500 38px/1.2 "Cormorant Garamond";margin-top:14px;color:rgba(255,255,255,.9)}
   .reserve{font:500 32px/1 "Alegreya Sans";margin-top:32px}
