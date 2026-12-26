@@ -29,9 +29,9 @@ def d_bridge(u, v):
 
 # crop: photo width / offset on the canvas; cam(t 0..1) -> near push, pan px
 SC = [
-  dict(f="10-balcony-breakfast-graded.jpg", d=d_balcony, a=0.0, b=5.7, w=(2190 if V else 1410), x=(-440 if V else -60), y=(-14 if V else 0),
+  dict(f="10-balcony-breakfast-graded.jpg", d=d_balcony, a=0.0, b=5.7, w=(2190 if V else 1410), x=(-440 if V else -60), y=(24 if V else 0),
        z=(1.0, .040, .060), pan=((60, -40) if V else (22, -6)), c=(.46, .42)),
-  dict(f="11-bay-window-graded.jpg", d=d_window, a=4.4, b=10.3, w=(2190 if V else 1425), x=(-632 if V else -223), y=(-10 if V else 4),
+  dict(f="11-bay-window-graded.jpg", d=d_window, a=4.4, b=10.3, w=(2000 if V else 1425), x=(-530 if V else -223), y=(96 if V else 16),
        z=(1.0, .000, .085), pan=(0, 0), c=(.535, .46 if V else .28)),
   dict(f="02-bridge-lamps-night-graded.jpg", d=d_bridge, a=9.0, b=DUR + .1, w=(2175 if V else 1500), x=(-335 if V else -85), y=(-10 if V else -55),
        z=(1.0, .045, .060), pan=((-26, 30) if V else (-22, 26)), c=(.42, .60)),
@@ -93,7 +93,7 @@ def scene(s, t):
 # ---- type
 def load(k):
     a = cv2.imread(f"{TYPE}/{k}.png", cv2.IMREAD_UNCHANGED).astype(np.float32) / 255; a = a[:, :, [2, 1, 0, 3]]; a[..., :3] *= a[..., 3:]; return a
-T = {k: load(k) for k in "logo name h1 s1 h2 s2 h3 s3 endlogo endname endcta".split()}
+T = {k: load(k) for k in "logo name h1 s1 h2 s2 h3 s3 endname endcta".split()}
 def put(f, k, x, y, o, rise=0.0):
     if o <= .002: return
     a = T[k]; h, w = a.shape[:2]; y += rise; yi = int(np.floor(y)); fr = y - yi
@@ -113,14 +113,13 @@ def frame(t, i=0):
         sm = cv2.resize(f, (W // 2, H // 2), interpolation=cv2.INTER_AREA); b = cv2.resize(blur(sm, .3 + 15 * e), (W, H), interpolation=cv2.INTER_LINEAR)
         m = min(1, e * 6); f = (f * (1 - m) + b * m) * (1 - .52 * e)
     keep = 1 - float(E(t, END - .4, END + .4))
-    if not V: put(f, "logo", LX, 84 - PAD, keep * float(E(t, 0, .8)) if t > 0 else 0)
+    put(f, "logo", LX, (200 if V else 84) - PAD, 1.0)      # first frame to last; in 9:16 it sits below the Stories header
     put(f, "name", LX, TY - PAD, keep * float(E(t, .15, .95)))
     for h, s_, a, b in LINES:
         put(f, h, LX - 3, TY + 47 - PAD, io(t, a, b), 14 * (1 - float(E(t, a, a + 1.3))))
         put(f, s_, LX, TY + 151 - PAD, io(t, a + .65, b), 12 * (1 - float(E(t, a + .65, a + 1.95))))
-    m = H * .43
-    for k, y, a in [("endlogo", m - 150, END + .5), ("endname", m, END + 1.0), ("endcta", m + 62, END + 1.35)]:
-        put(f, k, (W - T[k].shape[1]) // 2, y, float(E(t, a, a + 1.0)), 12 * (1 - float(E(t, a, a + 1.4))))
+    for k, y, a in [("endname", (770 if V else 540) - PAD, END + .5), ("endcta", (1400 if V else 1050) - PAD, END + 1.1)]:
+        put(f, k, LX - 2, y, float(E(t, a, a + 1.0)), 12 * (1 - float(E(t, a, a + 1.4))))
     return (np.clip(f + GRAIN[i % 6], 0, 1) * 255 + .5).astype(np.uint8)
 
 if stills:

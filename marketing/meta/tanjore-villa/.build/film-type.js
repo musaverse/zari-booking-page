@@ -4,11 +4,11 @@ const out = path.resolve(process.argv[2]); fs.mkdirSync(out, { recursive: true }
 const LOGO = fs.readFileSync(path.resolve(__dirname, "../../../../assets/logos/zari.svg"), "utf8");
 const F = (n) => "file://" + path.join(__dirname, "fonts", n);
 const L = {
-  logo: `<div style="width:150px">${LOGO}</div>`, endlogo: `<div style="width:330px">${LOGO}</div>`,
-  name: `<div class="n">TANJORE VILLA BY ZARI</div>`, endname: `<div class="n" style="font-size:33px">TANJORE VILLA BY ZARI</div>`,
+  logo: `<div style="width:150px">${LOGO}</div>`,
+  name: `<div class="n">TANJORE VILLA BY ZARI</div>`, endname: `<div class="h" style="font-size:76px;letter-spacing:0">TANJORE VILLA BY ZARI</div>`,
   h1: `<div class="h">A few days, just for you.</div>`, h2: `<div class="h">A gentle end to the year.</div>`, h3: `<div class="h">Still thinking about Coorg.</div>`,
   s1: `<div class="s">Slow mornings and quiet moments in the hills of Coorg.</div>`, s2: `<div class="s">Time away, in the quiet company of the hills.</div>`,
-  s3: `<div class="s">Lamplit evenings and unhurried days in the hills.</div>`, endcta: `<div class="h" style="font-size:76px">Reserve your stay.</div>`,
+  s3: `<div class="s">Lamplit evenings and unhurried days in the hills.</div>`, endcta: `<div class="h" style="font-size:62px;letter-spacing:-.01em">Reserve your stay.</div>`,
 };
 (async () => {
   const b = await chromium.launch({ args: ["--no-sandbox", "--force-color-profile=srgb"] });
