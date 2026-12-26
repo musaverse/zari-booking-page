@@ -18,7 +18,7 @@ const L = {
     fs.writeFileSync(path.join(out, "_t.html"), `<!doctype html><meta charset="utf-8"><style>
     @font-face{font-family:C;src:url("${F("Cormorant-400.woff2")}")}@font-face{font-family:G;src:url("${F("CormorantGaramond-400.woff2")}")}@font-face{font-family:A;src:url("${F("AlegreyaSans-400.woff2")}")}
     *{margin:0}body{background:transparent;color:#fff;-webkit-font-smoothing:antialiased}#x{display:inline-block;padding:24px;white-space:nowrap}svg{display:block;width:100%;height:auto}
-    .n{font:33px/1 A;letter-spacing:.03em;color:#E2BE7C}.h{font:85px/1 C;letter-spacing:-.02em}.s{font:44px/1.22 A}</style><div id="x">${h}</div>`);
+    .n{font:33px/1 A;letter-spacing:.03em;color:#EBCB90}.h{font:85px/1 C;letter-spacing:-.02em}.s{font:44px/1.22 A}</style><div id="x">${h}</div>`);
     await p.goto("file://" + path.join(out, "_t.html")); await p.evaluate(() => document.fonts.ready);
     const st = await p.evaluate(() => [...document.fonts].map((f) => f.status));
     if (st.includes("error") || (!k.includes("logo") && !st.includes("loaded"))) throw new Error("font " + k + st);

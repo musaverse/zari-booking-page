@@ -32,12 +32,11 @@ SC = [
   dict(f="garden-night.jpg", d=d_garden, a=12.9, b=DUR + .1, w=(2280 if V else 1960), x=(-912 if V else -637), y=(-270 if V else -328),
        z=(1.0, .035, .030), pan=(0, 0), c=(.66, .62)),
 ]
-# A light shade under the words only. It dims the photograph and never replaces it: the picture runs to the bottom edge.
+# One long, very light fade under the words, the same in every scene. It has no edge and no band, and the photograph
+# stays visible through it down to the last line.
 TY = 1284 if V else 862                               # top of the name line
-SHADE = (.57 * E(Y, TY - 230, TY + 150) * (1 - .55 * S(Y, TY + 250, TY + 250 + (360 if V else 230))))[..., None]
-SHADE_IN = np.clip(SHADE * 1.12, 0, .66)               # over furniture the words need a little more
-SOFT = E(Y, TY - 40, TY + 110)[..., None]                # and the nearest things fall gently out of focus behind them
-SHADE_END = (.30 * E(Y, H * .66, H * .84) + .22 * (1 - E(Y, H * .16, H * .36)))[..., None]
+SHADE = (.43 * E(Y, TY - (560 if V else 430), TY + 10) + .07 * E(Y, TY + 60, H))[..., None]
+SOFT = E(Y, TY - 40, TY + 110)[..., None]                # over furniture, the nearest things also fall gently out of focus
 TOP = (.34 * np.clip(1 - Y / (360 if V else 260), 0, 1))[..., None]
 GRAIN = [np.random.default_rng(i).normal(0, 1.1 / 255, (H, W, 1)).astype(np.float32) for i in range(6)]
 
@@ -84,7 +83,7 @@ def scene(s, t):
         tint = np.array([.90, .96, 1.06], np.float32) if s is SC[3] else 1.0       # dusk goes blue around the lamps
         f = f * (day * tint * (1 - c) + c) * (1 - .45 * c * (1 - on))
         f = 1 - (1 - np.clip(f, 0, 1)) * (1 - np.clip(w * k * on * breathe * np.array([1, .70, .36], np.float32), 0, .6))
-    f = np.clip(f, 0, 1); sh = SHADE_END if s is SC[3] else SHADE if s is SC[0] else SHADE_IN
+    f = np.clip(f, 0, 1); sh = SHADE
     if s is SC[1] or s is SC[2]: f = f * (1 - SOFT) + blur(f, 2.0) * SOFT
     f = f * (1 - sh)
     return f * (1 - TOP)
@@ -94,7 +93,7 @@ def load(k):
     a = cv2.imread(f"{TYPE}/{k}.png", cv2.IMREAD_UNCHANGED).astype(np.float32) / 255; a = a[:, :, [2, 1, 0, 3]]; a[..., :3] *= a[..., 3:]; return a
 T = {k: load(k) for k in "logo name h1 s1 h2 s2 h3 s3 endlogo endcta".split()}
 HALO = {k: cv2.copyMakeBorder(a[..., 3], 60, 60, 60, 60, cv2.BORDER_CONSTANT) for k, a in T.items()}       # the words' own soft shadow
-HALO = {k: np.clip(blur(a, 20) * 1.5 + blur(a, 5) * .5, 0, 1)[..., None] * .42 for k, a in HALO.items()}
+HALO = {k: np.clip(blur(a, 20) * 1.5 + blur(a, 6) * .7, 0, 1)[..., None] * .46 for k, a in HALO.items()}
 def put(f, k, x, y, o, rise=0.0):
     if o <= .002: return
     a = T[k]; h, w = a.shape[:2]; y += rise; yi = int(np.floor(y)); fr = y - yi
