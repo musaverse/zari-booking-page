@@ -140,7 +140,8 @@ Network) and `__9x16` (Stories, Reels). The 9:16 files keep all type between
 ### Reserve series — `static/reserve/`
 
 Three 4:5 options (2160×2700), each on its own graded photograph (`source/*-graded.jpg`):
-`01-just-for-you` (balcony, morning), `02-gentle-end` (bay window), `03-still-thinking` (bridge, night, with the Heritage Room rate).
+`01-just-for-you` (balcony, morning), `02-gentle-end` (bay window), `03-still-thinking` (bridge, night).
+Type: Cormorant (heading), Cormorant Garamond (subheading), Alegreya Sans (name and reserve line).
 Option 2 is year-end copy, so stop it after 31 December. Rebuild with `.build/render-reserve.js`;
 the grades are `.build/grade-day.py` and `.build/grade.py`. Retouched out: a loose cable, a camera
 and a sensor on the wall (bridge), and a sticker on the curtain rod (bay window).
