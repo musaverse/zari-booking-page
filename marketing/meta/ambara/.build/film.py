@@ -7,7 +7,7 @@ import os, sys, subprocess, cv2, numpy as np
 fmt, TYPE, OUT = sys.argv[1:4]; stills = [float(x) for x in sys.argv[4:]]
 cv2.setNumThreads(1)
 W, H = (1080, 1350) if fmt == "4x5" else (1080, 1920)
-V = fmt == "9x16"; FPS = 30; DUR = 17.6
+V = fmt == "9x16"; FPS = 30; DUR = 18.8
 SRC = __file__.rsplit("/", 2)[0] + "/source/" if "/" in __file__ else "../source/"
 S = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 E = lambda x, a, b: (lambda t: t * t * t * (t * (6 * t - 15) + 10))(np.clip((x - a) / (b - a), 0, 1))
@@ -92,7 +92,7 @@ def scene(s, t):
 # ---- type
 def load(k):
     a = cv2.imread(f"{TYPE}/{k}.png", cv2.IMREAD_UNCHANGED).astype(np.float32) / 255; a = a[:, :, [2, 1, 0, 3]]; a[..., :3] *= a[..., 3:]; return a
-T = {k: load(k) for k in "logo name h1 s1 h2 s2 h3 s3 e1 e2 e3 cta".split()}
+T = {k: load(k) for k in "logo name h1 s1 h2 s2 h3 s3 endlogo endcta".split()}
 HALO = {k: cv2.copyMakeBorder(a[..., 3], 60, 60, 60, 60, cv2.BORDER_CONSTANT) for k, a in T.items()}       # the words' own soft shadow
 HALO = {k: np.clip(blur(a, 20) * 1.5 + blur(a, 5) * .5, 0, 1)[..., None] * .42 for k, a in HALO.items()}
 def put(f, k, x, y, o, rise=0.0):
@@ -105,21 +105,23 @@ def put(f, k, x, y, o, rise=0.0):
 def io(t, a, b, i=1.0, o=.7): return float(E(t, a, a + i) * (1 - E(t, b - o, b)))
 PAD = 24; LX = 84 - PAD
 LINES = [("h1", "s1", .35, 4.75), ("h2", "s2", 5.0, 9.2), ("h3", "s3", 9.45, 13.3)]
-END = 13.4
-# closing: the name in the clear sky above the villa, the invitation on the lawn below it
-CLOSE = [("e1", 236 if V else 74, .35), ("e2", 412 if V else 240, .75), ("e3", 484 if V else 304, 1.05), ("cta", 1500 if V else 1130, 1.55)]
+END = 14.9
 
 def frame(t, i=0):
     act = [s for s in SC if s["a"] <= t < s["b"]]; f = scene(act[0], t)
     if len(act) > 1: x = float(E(t, act[1]["a"], act[0]["b"])); f = f * (1 - x) + scene(act[1], t) * x
-    keep = 1 - float(E(t, END - .5, END + .3))
-    put(f, "logo", LX, (200 if V else 84) - PAD, keep)     # from the first frame, until it joins the closing title
+    e = float(E(t, END - .4, END + 1.1))
+    if e > .002:                                           # last frame: the garden goes soft and dark behind the mark
+        q = cv2.resize(blur(cv2.resize(f, (W // 2, H // 2), interpolation=cv2.INTER_AREA), .3 + 15 * e), (W, H), interpolation=cv2.INTER_LINEAR)
+        m = min(1, e * 6); f = (f * (1 - m) + q * m) * (1 - .50 * e)
+    keep = 1 - float(E(t, END - .4, END + .4))
+    put(f, "logo", LX, (200 if V else 84) - PAD, keep)     # from the first frame, until it moves to the centre
     put(f, "name", LX, TY - PAD, keep * float(E(t, .15, .95)))
     for h, s_, a, b in LINES:
         put(f, h, LX - 3, TY + 48 - PAD, io(t, a, b), 14 * (1 - float(E(t, a, a + 1.3))))
         put(f, s_, LX, TY + 156 - PAD, io(t, a + .65, b), 12 * (1 - float(E(t, a + .65, a + 1.95))))
-    for k, y, a in CLOSE:
-        put(f, k, (W - T[k].shape[1]) // 2, y - PAD, float(E(t, END + a, END + a + 1.0)), 12 * (1 - float(E(t, END + a, END + a + 1.4))))
+    for k, y, a in [("endlogo", (H - T["endlogo"].shape[0]) // 2, END + .3), ("endcta", (1400 if V else 1050) - PAD, END + .9)]:
+        put(f, k, (W - T[k].shape[1]) // 2 + (2 if k == "endlogo" else 0), y, float(E(t, a, a + 1.0)), 12 * (1 - float(E(t, a, a + 1.4))) if k == "endcta" else 0)
     return (np.clip(f + GRAIN[i % 6], 0, 1) * 255 + .5).astype(np.uint8)
 
 if stills:

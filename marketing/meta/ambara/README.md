@@ -9,10 +9,11 @@ The area behind the text is made by `.build/plate.py` from the floor colour of e
 
 ## Film: `video/a-day-together__*.mp4`
 
-One 17.6s film (4:5 feed, 9:16 Stories and Reels) in the direction of the Tanjore Villa film: morning by the pool, evening in
-the lounge, dinner together, then the garden after dark with the name, Hyderabad and the reserve line. Only camera, light and
+One 18.8s film (4:5 feed, 9:16 Stories and Reels) in the direction of the Tanjore Villa film: morning by the pool, evening in
+the lounge, dinner together, then the garden after dark. The last frame is the ZARI logo
+in the centre with the reserve line below, as in the first Tanjore Villa film. Only camera, light and
 the pool water move. The sky above the villa in the last scene is extended and is not in the photograph. The score is the
-Tanjore Villa one (`../tanjore-villa/.build/film-sound.py`), original, so there is no music to license. Rebuild with
+Tanjore Villa one (`../tanjore-villa/.build/film-sound.py out.wav 18.8`), original, so there is no music to license. Rebuild with
 `.build/grade-film.py`, `.build/film-type.js`, then `.build/film.py`.
 
 Rebuild with `.build/render.js`; the grade and retouching are in `.build/grade.py`. Retouched out: family photographs,

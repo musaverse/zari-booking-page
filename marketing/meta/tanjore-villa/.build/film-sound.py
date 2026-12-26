@@ -1,8 +1,8 @@
-"""Original score for the Reserve film, synthesised here, so there is nothing to license.  python3 film-sound.py out.wav
+"""Original score for the Reserve film, synthesised here, so there is nothing to license.  python3 film-sound.py out.wav [seconds]
 Warm sustained chords, a few soft piano notes on each scene, a breath of air. """
 import sys, wave, numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
-SR, D = 48000, 17.6; N = int(SR * D); t = np.arange(N) / SR; rng = np.random.default_rng(7)
+SR, D = 48000, float(sys.argv[2]) if len(sys.argv) > 2 else 17.6; N = int(SR * D); t = np.arange(N) / SR; rng = np.random.default_rng(7)
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 def env(a, b, up, dn): return np.clip((t - a) / up, 0, 1) ** 1.5 * np.clip((b - t) / dn, 0, 1) ** 1.5
 mix = np.zeros((N, 2))
