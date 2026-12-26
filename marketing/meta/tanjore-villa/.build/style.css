@@ -4,6 +4,9 @@
   font-weight: 300 700; font-style: normal; font-display: block; }
 @font-face { font-family: "Fraunces"; src: url("fonts/Fraunces-Italic.woff2") format("woff2");
   font-weight: 300 400; font-style: italic; font-display: block; }
+/* rupee sign lives in the extended subset */
+@font-face { font-family: "Fraunces"; src: url("fonts/Fraunces-ext.woff2") format("woff2");
+  font-weight: 300 700; font-style: normal; font-display: block; unicode-range: U+20A0-20C0; }
 @font-face { font-family: "Manrope"; src: url("fonts/Manrope.woff2") format("woff2");
   font-weight: 400 800; font-style: normal; font-display: block; }
 

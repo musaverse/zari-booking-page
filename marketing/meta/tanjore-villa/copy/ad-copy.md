@@ -65,7 +65,7 @@ Pairs with `C-whole-house`, `G-what-you-get`, the `house` film.
 
 **Descriptions**
 - Near Madikeri, Coorg
-- Home-cooked meals included on request
+- Home-cooked meals available
 
 **CTA button:** `Book now`
 
@@ -119,7 +119,7 @@ who did not reach the confirmation screen.
 
 **Headlines**
 - From ₹17,700 a night
-- Your dates are still open
+- Still thinking about Coorg?
 - Book direct with ZARI
 
 **Descriptions**

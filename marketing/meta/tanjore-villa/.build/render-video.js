@@ -64,9 +64,11 @@ im.crop((x, y, x + tw, y + th)).save(${JSON.stringify(outFile)}, quality=96, sub
 /* ---------- 2. type cards ---------- */
 const CARD_CSS = `
 <style>
-@font-face{font-family:"Fraunces";src:url("fonts/Fraunces.woff2") format("woff2");font-weight:300 700;font-display:block}
-@font-face{font-family:"Fraunces";src:url("fonts/Fraunces-Italic.woff2") format("woff2");font-weight:300 400;font-style:italic;font-display:block}
-@font-face{font-family:"Manrope";src:url("fonts/Manrope.woff2") format("woff2");font-weight:400 800;font-display:block}
+@font-face{font-family:"Fraunces";src:url("../fonts/Fraunces.woff2") format("woff2");font-weight:300 700;font-display:block}
+@font-face{font-family:"Fraunces";src:url("../fonts/Fraunces-Italic.woff2") format("woff2");font-weight:300 400;font-style:italic;font-display:block}
+@font-face{font-family:"Fraunces";src:url("../fonts/Fraunces-ext.woff2") format("woff2");font-weight:300 700;font-display:block;unicode-range:U+20A0-20C0;}
+@font-face{font-family:"Fraunces";src:url("../fonts/Fraunces-Italic-ext.woff2") format("woff2");font-weight:300 400;font-style:italic;font-display:block;unicode-range:U+20A0-20C0;}
+@font-face{font-family:"Manrope";src:url("../fonts/Manrope.woff2") format("woff2");font-weight:400 800;font-display:block}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{background:transparent}
 .card{position:relative;overflow:hidden;font-family:"Manrope",sans-serif;-webkit-font-smoothing:antialiased}
@@ -125,6 +127,10 @@ async function renderCard(browser, html, w, h, file) {
   const pg = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
   await pg.goto("file://" + tmp, { waitUntil: "load" });
   await pg.evaluate(() => document.fonts.ready);
+  // Never ship a film in a fallback face again: fail if a brand font didn't load.
+  const bad = await pg.evaluate(() => [...document.fonts].filter((f) => f.status === "error").map((f) => f.family));
+  const ok = await pg.evaluate(() => [...document.fonts].some((f) => f.family.includes("Fraunces") && f.status === "loaded"));
+  if (bad.length || !ok) throw new Error("brand font failed to load: " + bad.join(", "));
   await pg.waitForTimeout(220);
   await pg.screenshot({ path: file, omitBackground: true });
   await pg.close();

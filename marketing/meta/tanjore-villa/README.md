@@ -7,7 +7,7 @@ worth the spend.
 ```
 source/      20 curated master photographs, 2560px, colour-managed
 static/      24 finished ads — 8 concepts × 4:5, 1:1, 9:16
-video/       8 films — 3 edits × the ratios each one needs
+video/       7 films — 3 edits × the ratios each one needs
 copy/        the copy bank, by angle, with every claim sourced
 .build/      the generator. Edit concepts.js / films.js and re-run.
 ```
@@ -33,7 +33,7 @@ description and the *At the house* block both read:
 
 > 128/11, Emerald Enclave, Belagola, Srirangapatna, Mandya, Karnataka, 571606
 
-Srirangapatna is roughly 150 km from Madikeri. A guest who clicks a Coorg ad
+Srirangapatna is in a different district, well over 100 km from Madikeri by road. A guest who clicks a Coorg ad
 and reads a Mandya address on the booking page stops trusting the page, and
 some of them stop at exactly that moment. The room description is also
 generic boilerplate — *"offers guests a warm and comfortable accommodation
@@ -136,6 +136,13 @@ only the room-led angles.
 Each exists at `__4x5` (feed), `__1x1` (carousel, right column, Audience
 Network) and `__9x16` (Stories, Reels). The 9:16 files keep all type between
 268px and 1560px, clear of Meta's top and bottom UI.
+
+### Reserve series — `static/reserve/`
+
+Three 4:5 options (2160×2700) on one regraded photograph, `source/02-bridge-lamps-night-graded.jpg`:
+`01-just-for-you`, `02-gentle-end`, `03-begin-quietly`. Option 2 is year-end copy, so stop it
+after 31 December; option 3 takes over from there. Rebuild with `.build/render-reserve.js`; the grade is `.build/grade.py`.
+A loose cable, a camera and a sensor on the wall were retouched out.
 
 ### Video — `video/`
 

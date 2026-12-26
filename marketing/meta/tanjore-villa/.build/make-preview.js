@@ -34,6 +34,15 @@ im.save(${JSON.stringify(path.join(OUT, "s", f))}, quality=80, optimize=True)`])
 }
 console.log(`  ${stills.length} stills`);
 
+const reserve = fs.readdirSync(path.join(ROOT, "static", "reserve")).filter((f) => f.endsWith(".jpg")).sort();
+for (const f of reserve) {
+  sh("python3", ["-I", "-c", `
+from PIL import Image
+im = Image.open(${JSON.stringify(path.join(ROOT, "static", "reserve", f))})
+im.thumbnail((1350, 1350), Image.LANCZOS)
+im.save(${JSON.stringify(path.join(OUT, "s", f))}, quality=88, optimize=True)`]);
+}
+
 /* --- index --- */
 const CONCEPTS = [
   ["A-the-door",      "The door",          "Cold · brand hook",      "The 172-year-old temple door. One object, one claim."],
@@ -49,7 +58,7 @@ const CONCEPTS = [
 const FILMS = [
   ["arrival", "Arrival", "~20s · flagship", "Cold audiences, every placement. Six frames and an end card.",
    ["9x16", "4x5", "1x1"]],
-  ["house",   "The house", "~18s · mid-funnel", "Rooms, scale and meals. For warm audiences and page engagers.",
+  ["house",   "The house", "~17s · mid-funnel", "Rooms, scale and meals. For warm audiences and page engagers.",
    ["9x16", "4x5"]],
   ["six",     "Six seconds", "~6s · bumper", "Retargeting and frequency. One idea, one price, out.",
    ["9x16", "4x5"]],
@@ -89,7 +98,7 @@ const html = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tanjore Villa — Meta ad kit</title>
-<meta name="claude:search" content="A review page for a set of paid social advertisements for Tanjore Villa, a five-bedroom heritage villa in Coorg, Karnataka, let by ZARI. It plays three short films in Reels, Feed and square formats and shows twenty-four still ads across the same three aspect ratios, with notes on which audience each one is for. It also lists four problems found on the property's own booking page that would waste ad spend. Looks like a dark agency creative deck or campaign presentation.">
+<meta name="claude:search" content="A review page for a set of paid social advertisements for Tanjore Villa, a five-bedroom heritage villa in Coorg, Karnataka, let by ZARI. It plays three short films in Reels, Feed and square formats and shows twenty-seven still ads, most across the same three aspect ratios, with notes on which audience each one is for. It also lists four problems found on the property's own booking page that would waste ad spend. Looks like a dark agency creative deck or campaign presentation.">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..500;1,9..144,300..400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#FBF8F5;--ink:#12100F;--ink-2:#1B1816;--line:rgba(255,255,255,.12);
@@ -145,15 +154,23 @@ footer a{color:var(--t2)}
 <header><div class="wrap">
   <div class="eyebrow">ZARI · Tanjore Villa · Coorg</div>
   <h1>Paid social kit,<br><em>built from the house itself.</em></h1>
-  <p class="lede">Three films and twenty-four still ads, in every ratio Meta serves. Every line of copy traces to the live booking page or the listing for the same property — nothing here is invented. Below the creative are four things on the site that will cost more than any of it can win back.</p>
+  <p class="lede">Three films and twenty-seven still ads, in every ratio Meta serves. Every line of copy traces to the live booking page or the listing for the same property — nothing here is invented. Four things on the site need fixing before any spend; they are listed below.</p>
 </div></header>
+
+<div class="sec"><div class="wrap">
+  <div class="sechead"><h2>The Reserve series</h2><span class="count">3 options · 4:5 feed</span></div>
+  <p class="secnote">One photograph, regraded from the original: warm lamplight, deep green shade, and type on clean dark space.</p>
+  <div class="row">${reserve.map((f, i) => `
+    <figure class="still 4x5" style="width:min(364px,78vw)"><img src="s/${f}" alt="Reserve series, option ${i + 1}"><figcaption>Option 0${i + 1}</figcaption></figure>`).join("")}
+  </div>
+</div></div>
 
 <div class="sec"><div class="wrap">
   <div class="sechead"><h2>Fix these first</h2><span class="count">Before any spend</span></div>
   <p class="secnote">Found by reading the live page and its JavaScript.</p>
   <div class="flags">
     <div class="flag"><h4>No Meta Pixel. No funnel events.</h4><p>The page loads GTM, but <code>app.js</code> contains zero <code>dataLayer.push</code> calls and there is no <code>fbq</code> anywhere. The booking engine is a single-page app, so nothing is tracked past the first view. Without this you cannot optimise for bookings, retarget, or measure return.</p></div>
-    <div class="flag"><h4>The address is wrong</h4><p>The page opens on “Coorg · Karnataka”, then gives the address as Srirangapatna, Mandya — about 150&nbsp;km away. The room description underneath it is generic boilerplate in a different voice to the rest of the page.</p></div>
+    <div class="flag"><h4>The address is wrong</h4><p>The page opens on “Coorg · Karnataka”, then gives the address as Srirangapatna, a different district from Coorg. The room description underneath it is generic boilerplate in a different voice to the rest of the page.</p></div>
     <div class="flag"><h4>Check-in time is unanswered</h4><p>Arrivals reads “Confirm with reservations” for both check-in and check-out. On a page whose job is to take the booking, that is a reason to leave and ask elsewhere.</p></div>
     <div class="flag"><h4>Three names, one house</h4><p>The gate is signed <strong>NP&nbsp;VILLA</strong>, clearly legible in both aerial photographs. The listing partner calls it “Tanjore”. Zari sells it as “Tanjore Villa”. Neither aerial is used here for that reason.</p></div>
   </div>
