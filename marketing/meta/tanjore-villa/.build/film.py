@@ -1,8 +1,8 @@
-"""The Reserve film: morning, day's end, night. One house, one day.
+"""The "A few days" film: breakfast on the verandah, the villa at dusk, the terrace after dark, the front at night.
   python3 film.py 4x5|9x16 <typedir> <out.mp4> [still-times ...]   (with times: writes PNG stills instead)
 
 Each photograph is moved with a soft depth map, so near things travel further than far ones.
-Nothing in the pictures is generated: only camera, light and a little valley mist.
+Nothing in the pictures is generated: only camera and light. The photographs fill the frame; there is no black panel.
 """
 import os, sys, subprocess, cv2, numpy as np
 fmt, TYPE, OUT = sys.argv[1:4]; stills = [float(x) for x in sys.argv[4:]]
@@ -10,7 +10,6 @@ cv2.setNumThreads(1)
 W, H = (1080, 1350) if fmt == "4x5" else (1080, 1920)
 V = fmt == "9x16"; FPS = 30; DUR = 17.6
 SRC = __file__.rsplit("/", 2)[0] + "/source/" if "/" in __file__ else "../source/"
-INK = np.array([12, 10, 8], np.float32) / 255
 S = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 E = lambda x, a, b: (lambda t: t * t * t * (t * (6 * t - 15) + 10))(np.clip((x - a) / (b - a), 0, 1))
 blur = lambda a, s: cv2.GaussianBlur(a, (0, 0), s)
@@ -18,36 +17,28 @@ Y, X = np.mgrid[0:H, 0:W].astype(np.float32)
 G = lambda u, v, cu, cv_, su, sv: np.exp(-(((u - cu) / su) ** 2 + ((v - cv_) / sv) ** 2))
 
 # ---- depth, 0 far .. 1 near, in photo coordinates
-def d_balcony(u, v):
-    roof = 1 - S(v, .06 + .13 * u, .24 + .13 * u); floor = S(v, .56, .92); col = G(u, v, .655, .3, .07, .9)
-    return np.maximum.reduce([roof * .75, floor, col * .7])
-def d_window(u, v):
-    return np.ones_like(u)          # a flat wall of straight joinery: push in square, or the frames bow
-def d_bridge(u, v):
-    lamp = np.maximum(G(u, v, .26, .5, .09, .5) * .45, G(u, v, .56, .5, .10, .6) * .65)
-    return np.maximum.reduce([S(v, .60, 1.0), lamp, G(u, v, .41, .77, .07, .28) * .6])
+def d_verandah(u, v): return np.maximum(S(v, .52, 1.0), (1 - S(v, .05, .40)) * .7)
+def d_villa(u, v): return np.maximum(S(v, .45, 1.05), S(u, .62, .80) * .5)
+def d_flat(u, v): return np.zeros_like(u)      # straight joinery: push in square, or the lines bow
+def d_facade(u, v): return S(v, .50, 1.0)
 
-# crop: photo width / offset on the canvas; cam(t 0..1) -> near push, pan px
+# crop: photo width / offset on the canvas; z = (start, far push, extra near push); pan px; c = what the camera moves towards
 SC = [
-  dict(f="10-balcony-breakfast-graded.jpg", d=d_balcony, a=0.0, b=5.7, w=(2190 if V else 1410), x=(-440 if V else -60), y=(24 if V else 0),
-       z=(1.0, .040, .060), pan=((60, -40) if V else (22, -6)), c=(.46, .42)),
-  dict(f="11-bay-window-graded.jpg", d=d_window, a=4.4, b=10.3, w=(2000 if V else 1425), x=(-530 if V else -223), y=(96 if V else 16),
-       z=(1.0, .000, .085), pan=(0, 0), c=(.535, .46 if V else .28)),
-  dict(f="02-bridge-lamps-night-graded.jpg", d=d_bridge, a=9.0, b=DUR + .1, w=(2175 if V else 1500), x=(-335 if V else -85), y=(-10 if V else -55),
-       z=(1.0, .045, .060), pan=((-26, 30) if V else (-22, 26)), c=(.42, .60)),
+  dict(f="21-verandah-breakfast-graded.jpg", d=d_verandah, a=0.0, b=5.3, w=(1460 if V else 1200), x=(-190 if V else -60), y=(-262 if V else -436),
+       z=(1.0, .040, .035), pan=((14, -14) if V else (10, -10)), c=(.50, .50)),
+  dict(f="22-villa-dusk-graded.jpg", d=d_villa, a=4.2, b=9.8, w=(3500 if V else 2450), x=(-1190 if V else -690), y=(-30 if V else -28),
+       z=(1.0, .060, .030), pan=((-14, 14) if V else (-10, 10)), c=(.49, .48)),
+  dict(f="23-terrace-night-graded.jpg", d=d_flat, a=8.7, b=14.0, w=(2950 if V else 2075), x=(-640 if V else -240), y=(-20 if V else -14),
+       z=(1.0, .065, .0), pan=(0, 0), c=(.40, .56)),
+  dict(f="19-facade-front-night-graded.jpg", d=d_facade, a=12.9, b=DUR + .1, w=(1300 if V else 1090), x=(-110 if V else -5), y=(130 if V else 8),
+       z=(1.0, .030, .045), pan=(0, 0), c=(.505, .42)),
 ]
-# One long eased fade, identical in every scene, into a single solid tone. The picture softens slightly before
-# it goes, so the type never sits on busy detail.
-f0, f1 = (850, 1440) if V else (490, 960)
-FADE = E(Y, f0, f1).astype(np.float32)[..., None]
-SOFT = S(Y, f0 + (f1 - f0) * .52, f0 + (f1 - f0) * .82).astype(np.float32)[..., None]
-TOP = (.5 * np.clip(1 - Y / (360 if V else 260), 0, 1))[..., None]
+# A light shade under the words only. It dims the photograph and never replaces it: the picture runs to the bottom edge.
+TY = 1284 if V else 862                               # top of the name line
+SHADE = (.57 * E(Y, TY - 230, TY + 150) * (1 - .55 * S(Y, TY + 250, TY + 250 + (360 if V else 230))))[..., None]
+SHADE_END = (.42 * E(Y, H * .66, H * .84) + .30 * (1 - E(Y, H * .16, H * .36)))[..., None]
+TOP = (.34 * np.clip(1 - Y / (360 if V else 260), 0, 1))[..., None]
 GRAIN = [np.random.default_rng(i).normal(0, 1.1 / 255, (H, W, 1)).astype(np.float32) for i in range(6)]
-
-rng = np.random.default_rng(4); n = np.zeros((900, 2600), np.float32)
-for s_, a_ in [(110, 1), (50, .5), (22, .22)]:
-    q = cv2.GaussianBlur(rng.normal(size=n.shape).astype(np.float32), (0, 0), sigmaX=s_ * 1.8, sigmaY=s_ * .55, borderType=cv2.BORDER_WRAP if False else cv2.BORDER_REFLECT); n += a_ * q / q.std()
-MIST = S((n - n.min()) / (n.max() - n.min()), .34, .86).astype(np.float32)
 
 for s in SC:
     im = cv2.imread(SRC + s["f"])[:, :, ::-1]; s["h"] = s["w"] * im.shape[0] / im.shape[1]
@@ -56,10 +47,16 @@ for s in SC:
     u, v = (X - s["x"]) / s["w"], (Y - s["y"]) / s["h"]
     s["D"] = blur(s["d"](u, v).astype(np.float32), 26 if V else 18); s["u"], s["v"] = u, v
     s["cx"], s["cy"] = s["x"] + s["c"][0] * s["w"], s["y"] + s["c"][1] * s["h"]
-# lamp glass of the bridge photograph
-br = SC[2]; L = br["im"].min(-1); vv = np.linspace(0, 1, L.shape[0])[:, None]
-br["globe"] = blur(cv2.dilate((S(L, .70, .86) * S(vv, .36, .39) * (1 - S(vv, .58, .61))).astype(np.float32), np.ones((9, 9))), 5)
-gl = br["globe"]; br["glow"] = blur(gl, 40) * .9 + blur(gl, 130) * 2.2
+# lights that are really in each photograph: found by brightness and warmth inside a region, then given a soft glow
+def lights(s, lo, hi, warm, box):
+    im = s["im"]; h, w = im.shape[:2]; vv, uu = np.mgrid[0:h, 0:w].astype(np.float32); vv /= h; uu /= w
+    m = S(im.max(-1), lo, hi) * S(im[..., 0] - im[..., 2], warm, warm + .15) if warm is not None else S(im.min(-1), lo, hi)
+    m = m * sum(((uu > a) & (uu < c) & (vv > b) & (vv < d)).astype(np.float32) for a, b, c, d in box); m = m.astype(np.float32)
+    k = s["r"]; s["core"] = blur(m, 2.5 * k); s["glow"] = blur(m, 16 * k) * .8 + blur(m, 60 * k) * 1.6
+lights(SC[1], .45, .75, .22, [(.38, .36, .66, .72), (.36, .80, .44, .98), (.58, .70, .66, .80)])
+lights(SC[2], .70, .90, None, [(.462, .28, .49, .40), (.90, 0, 1, .2)]); g2 = SC[2]["glow"]
+lights(SC[2], .55, .80, .25, [(.44, .62, .50, .78), (.72, .70, .84, .97)]); SC[2]["glow"] = g2 + SC[2]["glow"]
+lights(SC[3], .80, .95, None, [(.30, .40, .72, .53)])
 
 def scene(s, t):
     # settles rather than stops: mostly linear, eased at both ends
@@ -70,57 +67,51 @@ def scene(s, t):
     mx = ((ox - s["x"]) * s["r"]).astype(np.float32); my = ((oy - s["y"]) * s["r"]).astype(np.float32)
     f = cv2.remap(s["im"], mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
     u, v = (ox - s["x"]) / s["w"], (oy - s["y"]) / s["h"]
-    if s is SC[0]:
-        m = cv2.remap(MIST, (u * 1500 + 200 + t * 26).astype(np.float32), (v * 760).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
-        m = m * S(v, .36, .50) * (1 - S(v, .56, .70)) * S(u, .10, .24) * (1 - S(u, .54, .62)) * .34
-        f = f + (np.array([.96, .92, .84], np.float32) - f) * m[..., None]
-        sun = G(u, v, .36, .34, .34, .26) * .10 * E(t, 0, 5.5)
-        f = 1 - (1 - np.clip(f, 0, 1)) * (1 - sun[..., None] * np.array([1, .72, .34], np.float32))
-    elif s is SC[1]:
-        sun = G(u, v, .52, .45, .26, .34) * (.03 + .11 * E(t, 4.6, 10))
-        f = 1 - (1 - np.clip(f, 0, 1)) * (1 - sun[..., None] * np.array([1, .70, .32], np.float32))
-    else:
-        on = E(t, 9.7, 11.7); breathe = 1 + .05 * np.sin(t * 1.7) + .03 * np.sin(t * 2.9 + 1)
-        g = cv2.remap(gl, mx, my, cv2.INTER_LINEAR)[..., None]; w = cv2.remap(s["glow"], mx, my, cv2.INTER_LINEAR)[..., None]
-        f = f * (.42 + .58 * on) * (1 - g * (1 - on) * np.array([.20, .26, .36], np.float32))
-        f = 1 - (1 - np.clip(f, 0, 1)) * (1 - np.clip(w * .17 * on * breathe * np.array([1, .72, .38], np.float32), 0, .7))
-    f = np.clip(f, 0, 1)
-    y0 = int(f0 + (f1 - f0) * .4)
-    lo = cv2.resize(blur(cv2.resize(f[y0:], None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA), 4), (W, H - y0), interpolation=cv2.INTER_LINEAR)
-    f[y0:] = f[y0:] * (1 - SOFT[y0:]) + lo * SOFT[y0:]
-    f = f * (1 - FADE) + INK * FADE
-    return f * (1 - TOP) + INK * TOP
+    if s is SC[0]:                                    # morning sun warming the terrace
+        sun = G(u, v, .62, .46, .34, .22) * (.02 + .11 * E(t, 0, 5.0))
+        f = 1 - (1 - np.clip(f, 0, 1)) * (1 - sun[..., None] * np.array([1, .78, .46], np.float32))
+    else:                                             # evening: the daylight eases down while the lamps come up
+        on, day, k = {1: (E(t, 4.4, 8.2), 1.0 - .16 * E(t, 4.8, 9.4), .34), 2: (E(t, 8.8, 11.0), 1.02, .30), 3: (E(t, 13.0, 15.0), .86, .10)}[SC.index(s)]
+        breathe = 1 + .04 * np.sin(t * 1.7) + .025 * np.sin(t * 2.9 + 1)
+        c = cv2.remap(s["core"], mx, my, cv2.INTER_LINEAR)[..., None]; w = cv2.remap(s["glow"], mx, my, cv2.INTER_LINEAR)[..., None]
+        f = f * (day + (1 - day) * c) * (1 - .45 * c * (1 - on))
+        f = 1 - (1 - np.clip(f, 0, 1)) * (1 - np.clip(w * k * on * breathe * np.array([1, .70, .36], np.float32), 0, .6))
+    f = np.clip(f, 0, 1); sh = SHADE_END if s is SC[3] else SHADE
+    if s is SC[2]: sh = sh * (1 - .75 * np.clip(w * 1.3, 0, 1))      # the brass lamps keep their light
+    f = f * (1 - sh)
+    return f * (1 - TOP)
 
 # ---- type
 def load(k):
     a = cv2.imread(f"{TYPE}/{k}.png", cv2.IMREAD_UNCHANGED).astype(np.float32) / 255; a = a[:, :, [2, 1, 0, 3]]; a[..., :3] *= a[..., 3:]; return a
-T = {k: load(k) for k in "logo name h1 s1 h2 s2 h3 s3 endlogo endcta".split()}
+T = {k: load(k) for k in "logo name h1 s1 h2 s2 h3 s3 e1 e2 e3 cta".split()}
+HALO = {k: cv2.copyMakeBorder(a[..., 3], 60, 60, 60, 60, cv2.BORDER_CONSTANT) for k, a in T.items()}       # the words' own soft shadow
+HALO = {k: np.clip(blur(a, 20) * 1.5 + blur(a, 5) * .5, 0, 1)[..., None] * .42 for k, a in HALO.items()}
 def put(f, k, x, y, o, rise=0.0):
     if o <= .002: return
     a = T[k]; h, w = a.shape[:2]; y += rise; yi = int(np.floor(y)); fr = y - yi
+    q = HALO[k]; ya, xa = max(yi - 60, 0), max(x - 60, 0); r = f[ya:yi - 60 + q.shape[0], xa:min(x - 60 + q.shape[1], W)]
+    q = q[ya - yi + 60:, xa - x + 60:]; r *= 1 - q[:r.shape[0], :r.shape[1]] * o
     a = cv2.warpAffine(a, np.float32([[1, 0, 0], [0, 1, fr]]), (w, h + 1), flags=cv2.INTER_LINEAR) * o
     x0, x1 = max(x, 0), min(x + w, W); r = f[yi:yi + h + 1, x0:x1]; a = a[:r.shape[0], x0 - x:x1 - x]; r[:] = r * (1 - a[..., 3:]) + a[..., :3]
 def io(t, a, b, i=1.0, o=.7): return float(E(t, a, a + i) * (1 - E(t, b - o, b)))
 PAD = 24; LX = 84 - PAD
-TY = 1268 if V else 859                               # top of the name line; the frame below the type stays clear
-LINES = [("h1", "s1", .35, 5.0), ("h2", "s2", 5.35, 9.7), ("h3", "s3", 10.4, 14.1)]
-END = 14.2
+LINES = [("h1", "s1", .35, 4.75), ("h2", "s2", 5.0, 9.2), ("h3", "s3", 9.45, 13.3)]
+END = 13.4
+# closing: the name in the clear sky above the villa, the invitation below it
+CLOSE = [("e1", 262 if V else 62, .35), ("e2", 432 if V else 222, .75), ("e3", 506 if V else 288, 1.05), ("cta", 1500 if V else 1150, 1.55)]
 
 def frame(t, i=0):
     act = [s for s in SC if s["a"] <= t < s["b"]]; f = scene(act[0], t)
     if len(act) > 1: x = float(E(t, act[1]["a"], act[0]["b"])); f = f * (1 - x) + scene(act[1], t) * x
-    e = float(E(t, END - .5, END + 1.3))
-    if e > 0:
-        sm = cv2.resize(f, (W // 2, H // 2), interpolation=cv2.INTER_AREA); b = cv2.resize(blur(sm, .3 + 15 * e), (W, H), interpolation=cv2.INTER_LINEAR)
-        m = min(1, e * 6); f = (f * (1 - m) + b * m) * (1 - .52 * e)
-    keep = 1 - float(E(t, END - .4, END + .4))
-    put(f, "logo", LX, (200 if V else 84) - PAD, keep)     # from the first frame, until it moves to the centre
+    keep = 1 - float(E(t, END - .5, END + .3))
+    put(f, "logo", LX, (200 if V else 84) - PAD, keep)     # from the first frame, until it joins the closing title
     put(f, "name", LX, TY - PAD, keep * float(E(t, .15, .95)))
     for h, s_, a, b in LINES:
-        put(f, h, LX - 3, TY + 47 - PAD, io(t, a, b), 14 * (1 - float(E(t, a, a + 1.3))))
-        put(f, s_, LX, TY + 151 - PAD, io(t, a + .65, b), 12 * (1 - float(E(t, a + .65, a + 1.95))))
-    for k, y, a in [("endlogo", (H - T["endlogo"].shape[0]) // 2, END + .3), ("endcta", (1400 if V else 1050) - PAD, END + 1.0)]:
-        put(f, k, (W - T[k].shape[1]) // 2, y, float(E(t, a, a + 1.0)), 12 * (1 - float(E(t, a, a + 1.4))) if k == "endcta" else 0)
+        put(f, h, LX - 3, TY + 48 - PAD, io(t, a, b), 14 * (1 - float(E(t, a, a + 1.3))))
+        put(f, s_, LX, TY + 156 - PAD, io(t, a + .65, b), 12 * (1 - float(E(t, a + .65, a + 1.95))))
+    for k, y, a in CLOSE:
+        put(f, k, (W - T[k].shape[1]) // 2, y - PAD, float(E(t, END + a, END + a + 1.0)), 12 * (1 - float(E(t, END + a, END + a + 1.4))))
     return (np.clip(f + GRAIN[i % 6], 0, 1) * 255 + .5).astype(np.uint8)
 
 if stills:

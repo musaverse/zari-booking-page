@@ -146,12 +146,14 @@ Option 2 is year-end copy, so stop it after 31 December. Rebuild with `.build/re
 the grades are `.build/grade-day.py` and `.build/grade.py`. Retouched out: a loose cable, a camera
 and a sensor on the wall (bridge), and a sticker on the curtain rod (bay window).
 
-### One day at Tanjore Villa — `video/one-day__*.mp4`
+### A few days at Tanjore Villa — `video/a-few-days__*.mp4`
 
-The Reserve series as one 17.6s film (4:5 feed, 9:16 Stories and Reels): morning balcony, bay window, lamps coming on.
-Built from the three graded photographs with camera, light and mist only. The score is original, synthesised by
-`.build/film-sound.py`, so there is no music to license. Rebuild with `.build/film-type.js` then `.build/film.py`.
-It carries the year-end line, so stop it after 31 December.
+One 17.6s film (4:5 feed, 9:16 Stories and Reels), revised to the client's notes. It replaces "One day". No seasonal lines, so
+it has no end date. Verandah breakfast, the villa at dusk, the terrace after dark, then the lit front with the name, Coorg and
+the enquiry line. The photographs fill the frame: a light shade sits under the words only. Same score as before, synthesised by
+`.build/film-sound.py`, so there is no music to license. Grades: `.build/grade-stay.py`. Rebuild with `.build/film-type.js`,
+then `.build/film.py`. All four photographs are from the SaffronStays listing: confirm the rights first (§7). No gate sign and
+no people are in frame.
 
 ### Video — `video/`
 
