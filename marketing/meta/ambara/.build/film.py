@@ -115,7 +115,7 @@ def frame(t, i=0):
         m = min(1, e * 6); f = (f * (1 - m) + q * m) * (1 - .50 * e)
     keep = 1 - float(E(t, END - .4, END + .4))
     put(f, "logo", LX, (200 if V else 84) - PAD, keep)     # from the first frame, until it moves to the centre
-    put(f, "name", LX, TY - PAD, keep * float(E(t, .15, .95)))
+    put(f, "name", LX, TY - PAD, io(t, .15, 13.1, .8))    # leaves with the last words: the garden carries only the mark
     for h, s_, a, b in LINES:
         put(f, h, LX - 3, TY + 48 - PAD, io(t, a, b), 14 * (1 - float(E(t, a, a + 1.3))))
         put(f, s_, LX, TY + 156 - PAD, io(t, a + .65, b), 12 * (1 - float(E(t, a + .65, a + 1.95))))
