@@ -7,6 +7,14 @@ The area behind the text is made by `.build/plate.py` from the floor colour of e
 - `static/reserve/02-being-together__4x5.jpg`: dining table and lounge. Venue hire.
 - `static/reserve/03-stay-a-little-longer__4x5.jpg`: garden at dusk. Whole-villa stays. The plain white sky was replaced with a dusk tone (`.build/grade-garden.py`).
 
+## Film: `video/a-day-together__*.mp4`
+
+One 17.6s film (4:5 feed, 9:16 Stories and Reels) in the direction of the Tanjore Villa film: morning by the pool, evening in
+the lounge, dinner together, then the garden after dark with the name, Hyderabad and the reserve line. Only camera, light and
+the pool water move. The sky above the villa in the last scene is extended and is not in the photograph. The score is the
+Tanjore Villa one (`../tanjore-villa/.build/film-sound.py`), original, so there is no music to license. Rebuild with
+`.build/grade-film.py`, `.build/film-type.js`, then `.build/film.py`.
+
 Rebuild with `.build/render.js`; the grade and retouching are in `.build/grade.py`. Retouched out: family photographs,
 wall switches, a camera, and marks on the plaster behind the sideboard. The ungraded originals are not stored here
 because they show the family photographs.
